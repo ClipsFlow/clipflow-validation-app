@@ -9,19 +9,28 @@ import { ApiService } from '../../services/api.service';
   imports: [CommonModule],
   template: `
     <div class="callback-page">
+      <div class="orb"></div>
       <div class="callback-card">
-        <div *ngIf="status === 'loading'">
-          <span class="spinner" style="width:32px;height:32px;border-width:3px"></span>
-          <p>Connecting your account...</p>
+        <div *ngIf="status === 'loading'" class="state">
+          <span class="spinner big-spinner"></span>
+          <p>Connecting your account…</p>
         </div>
-        <div *ngIf="status === 'success'">
-          <div class="result-icon">✅</div>
+        <div *ngIf="status === 'success'" class="state">
+          <div class="result-icon icon-success">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
           <h2>Account connected!</h2>
           <p>{{ message }}</p>
-          <p class="redirect-hint">Redirecting to channels...</p>
+          <p class="redirect-hint">Redirecting to channels…</p>
         </div>
-        <div *ngIf="status === 'error'">
-          <div class="result-icon">❌</div>
+        <div *ngIf="status === 'error'" class="state">
+          <div class="result-icon icon-error">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </div>
           <h2>Connection failed</h2>
           <p class="text-danger">{{ message }}</p>
           <button class="btn btn-primary" (click)="router.navigate(['/channels'])">
@@ -38,23 +47,39 @@ import { ApiService } from '../../services/api.service';
       align-items: center;
       justify-content: center;
       background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      padding: 1rem;
+    }
+    .orb {
+      position: absolute; width: 500px; height: 500px; border-radius: 50%;
+      top: -180px; left: 50%; transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.28), transparent 70%);
+      filter: blur(80px); pointer-events: none;
     }
     .callback-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 3rem;
+      background: rgba(20, 16, 31, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 3rem 2.5rem;
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      min-width: 320px;
+      min-width: 340px;
+      box-shadow: var(--shadow);
+      position: relative;
+      animation: fadeUp 0.35s ease both;
     }
-    .result-icon { font-size: 3rem; }
-    h2 { font-size: 1.25rem; font-weight: 600; }
-    p { color: var(--text-muted); font-size: 0.9rem; }
-    .redirect-hint { font-size: 0.8rem; color: var(--text-dim); }
+    .state { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
+    .big-spinner { width: 36px; height: 36px; border-width: 3px; }
+    .result-icon {
+      width: 56px; height: 56px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-success { background: rgba(52, 211, 153, 0.12); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .icon-error { background: rgba(248, 113, 113, 0.12); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.3); }
+    h2 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+    p { color: var(--text-muted); font-size: 0.88rem; }
+    .redirect-hint { font-size: 0.76rem; color: var(--text-dim); }
   `]
 })
 export class OAuthCallbackComponent implements OnInit {
