@@ -1,0 +1,111 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Canais</h1>
+    <div class="actions">
+      <button mat-flat-button type="button" (click)="add()" [disabled]="!page.value() || !hasPlan() || isFull()">
+        Adicionar canal
+      </button>
+    </div>
+  </header>
+
+  @if (page.loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando canais" />
+  }
+
+  @if (page.error(); as failure) {
+    <cf-failure [error]="failure" (retry)="page.reload()" />
+  }
+
+  @if (page.value()) {
+    @if (!hasPlan()) {
+      <cf-empty heading="Sem assinatura ativa">
+        O monitoramento de canais faz parte da assinatura.
+        <a action mat-flat-button routerLink="/plans">Ver planos</a>
+      </cf-empty>
+    } @else {
+      <div class="plan">
+        <cf-usage label="Do seu plano" [used]="plan()!.channelsInUse" [max]="plan()!.maxChannels" />
+        @if (isFull()) {
+          <p>Limite do plano atingido. <a routerLink="/plans">Mudar de plano</a></p>
+        }
+      </div>
+    }
+
+    @if (hasPlan() && rows().length === 0) {
+      <cf-empty heading="Nenhum canal ainda">
+        Adicione o canal que você quer acompanhar. Cada vídeo novo dele vira clipes.
+      </cf-empty>
+    }
+
+    <ul>
+      @for (row of rows(); track row.channel.id; let index = $index) {
+        <li class="enter" [style.animation-delay.ms]="index * 30" [class.busy]="busy() === row.channel.id">
+          <div class="row">
+            <div class="name">
+              <h2>{{ row.channel.handle }}</h2>
+            </div>
+
+            <div>
+              <cf-status [tone]="row.state.tone">{{ row.state.label }}</cf-status>
+              @if (row.state.detail) {
+                <p class="muted detail">{{ row.state.detail }}</p>
+              } @else if (row.channel.lastCheckedAt) {
+                <p class="muted">
+                  Checado {{ row.channel.lastCheckedAt | relativeTime }}@if (row.isNextAhead) {, próxima {{ row.channel.nextCheckAt | relativeTime }}}
+                </p>
+              }
+            </div>
+
+            <p class="count">
+              <strong>{{ row.channel.detectedVodCount }}</strong>
+              {{ row.channel.detectedVodCount === 1 ? 'vídeo' : 'vídeos' }}
+            </p>
+
+            <div class="actions">
+              @switch (row.channel.status) {
+                @case ('Active') {
+                  <button mat-button type="button" (click)="pause(row.channel)" [disabled]="busy() === row.channel.id">Pausar</button>
+                }
+                @case ('Error') {
+                  <button mat-button type="button" (click)="pause(row.channel)" [disabled]="busy() === row.channel.id">Pausar</button>
+                }
+                @case ('Paused') {
+                  <button mat-button type="button" (click)="resume(row.channel)" [disabled]="busy() === row.channel.id">Retomar</button>
+                }
+                @case ('Disabled') {
+                  @if (row.channel.disabledReason !== 'PermanentFailure') {
+                    <a mat-button routerLink="/plans">Ver planos</a>
+                  }
+                }
+              }
+              <button
+                mat-button
+                type="button"
+                (click)="toggle(row.channel)"
+                [attr.aria-expanded]="open() === row.channel.id"
+                [attr.aria-controls]="'settings-' + row.channel.id"
+              >
+                {{ open() === row.channel.id ? 'Fechar' : 'Ajustar' }}
+              </button>
+            </div>
+          </div>
+
+          <cf-expand [open]="open() === row.channel.id" [id]="'settings-' + row.channel.id">
+            <div class="settings">
+              <cf-channel-settings-form
+                [requiresApproval]="row.channel.requiresApproval"
+                (requiresApprovalChange)="update(row.channel, { requiresApproval: $event })"
+                [minViralityScore]="row.channel.minViralityScore"
+                (minViralityScoreChange)="update(row.channel, { minViralityScore: $event })"
+                [framing]="row.channel.framing"
+                (framingChange)="update(row.channel, { framing: $event })"
+                [disabled]="busy() === row.channel.id"
+              />
+              <p class="muted">Vale para os próximos vídeos. Clipes que já esperam revisão continuam esperando.</p>
+            </div>
+          </cf-expand>
+        </li>
+      }
+    </ul>
+  }
+</div>

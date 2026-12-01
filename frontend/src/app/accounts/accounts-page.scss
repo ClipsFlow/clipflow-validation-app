@@ -1,0 +1,63 @@
+.notice {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ok);
+  font-weight: 500;
+
+  &.failed {
+    color: var(--fail);
+  }
+}
+
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px 48px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.about ul {
+  margin-top: 8px;
+}
+
+.about li + li {
+  margin-top: 8px;
+}
+
+.account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+  transition: opacity 160ms var(--ease);
+
+  &.busy {
+    opacity: 0.6;
+  }
+}
+
+.identity h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+  section {
+    grid-template-columns: 1fr;
+  }
+
+  .account {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .account mat-form-field {
+    max-width: 220px;
+  }
+
+  .account .actions {
+    margin-left: -12px;
+  }
+}

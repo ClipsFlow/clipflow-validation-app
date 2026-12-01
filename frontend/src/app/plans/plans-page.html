@@ -1,0 +1,91 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Plano</h1>
+  </header>
+
+  @if (plans.loading() || usage.loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando planos" />
+  }
+
+  @if (me(); as user) {
+    @if (!user.emailConfirmed) {
+      <p class="notice">Confirme o seu e-mail para assinar. <a routerLink="/settings">Enviar o link de novo</a></p>
+    }
+  }
+
+  @if (subscription(); as current) {
+    <section class="current enter">
+      <div>
+        <h2>{{ current.planName }}</h2>
+        <cf-status [tone]="state()!.tone">{{ state()!.label }}</cf-status>
+        <p class="muted">{{ state()!.detail }}</p>
+        <div class="actions">
+          @if (current.status === 'PastDue') {
+            <button mat-flat-button type="button" (click)="updateCard()" [disabled]="busy()">Atualizar cartão</button>
+          } @else if (isPaid() && current.status !== 'Expired') {
+            <button mat-stroked-button type="button" (click)="updateCard()" [disabled]="busy()">Pagamento e faturas</button>
+          }
+          @if (isPaid() && (current.status === 'Active' || current.status === 'Trialing' || current.status === 'PastDue')) {
+            <button mat-button type="button" (click)="cancel()" [disabled]="busy()">Cancelar assinatura</button>
+          }
+        </div>
+      </div>
+
+      @if (usage.value(); as used) {
+        <div class="usage">
+          <cf-usage label="Canais" [used]="used.channelsInUse" [max]="used.maxChannels" />
+          <cf-usage label="Vídeos neste mês" [used]="used.vodsThisMonth" [max]="used.maxVodsPerMonth" />
+        </div>
+      }
+      @if (usage.error(); as failure) {
+        <cf-failure [error]="failure" (retry)="usage.reload()" />
+      }
+    </section>
+  }
+
+  @if (plans.error(); as failure) {
+    <cf-failure [error]="failure" (retry)="plans.reload()" />
+  }
+
+  @if (plans.value(); as list) {
+    <ul class="plans" [style.--columns]="list.length">
+      @for (plan of list; track plan.code; let index = $index) {
+        <li class="enter" [style.animation-delay.ms]="index * 40" [class.mine]="plan.code === subscription()?.planCode">
+          <h2>{{ plan.name }}</h2>
+          <p class="price">
+            @if (plan.priceMonthly === 0) {
+              Grátis
+            } @else {
+              {{ plan.priceMonthly | currency: plan.currency : 'symbol-narrow' : '1.0-2' }}<span class="muted"> por mês</span>
+            }
+          </p>
+          <dl>
+            <div>
+              <dt>Canais</dt>
+              <dd>{{ plan.maxChannels }}</dd>
+            </div>
+            <div>
+              <dt>Vídeos por mês</dt>
+              <dd>{{ plan.maxVodsPerMonth }}</dd>
+            </div>
+            <div>
+              <dt>Clipes por vídeo</dt>
+              <dd>{{ plan.maxClipsPerVod }}</dd>
+            </div>
+          </dl>
+          @if (plan.code === subscription()?.planCode) {
+            <p class="muted">Seu plano</p>
+          }
+          @if (actionFor(plan); as action) {
+            <button mat-flat-button type="button" (click)="choose(plan)" [disabled]="busy() || me()?.emailConfirmed === false">
+              {{ action }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    @if (!subscription()) {
+      <p class="muted">Os planos pagos começam com 7 dias de teste, com os limites do Pro.</p>
+    }
+  }
+</div>

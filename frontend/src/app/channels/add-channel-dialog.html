@@ -1,0 +1,70 @@
+@if (saving()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Conferindo o canal" />
+}
+
+<h2 mat-dialog-title>Adicionar canal</h2>
+
+<form (ngSubmit)="save()">
+  <mat-dialog-content>
+    <mat-form-field>
+      <mat-label>Canal do YouTube</mat-label>
+      <input
+        matInput
+        name="channel"
+        cdkFocusInitial
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        [ngModel]="channel()"
+        (ngModelChange)="channel.set($event)"
+        [disabled]="saving()"
+        required
+      />
+      <mat-hint>O endereço do canal ou o nome com arroba, como youtube.com/&#64;canal ou &#64;canal.</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Vídeos já publicados</mat-label>
+      <mat-select
+        name="backfill"
+        [ngModel]="backfillCount()"
+        (ngModelChange)="backfillCount.set($event)"
+        [disabled]="saving()"
+      >
+        @for (count of backfillOptions; track count) {
+          <mat-option [value]="count">
+            @if (count === 0) {
+              Só os próximos
+            } @else if (count === 1) {
+              Começar pelo último
+            } @else {
+              Começar pelos {{ count }} últimos
+            }
+          </mat-option>
+        }
+      </mat-select>
+      <mat-hint>Cada vídeo processado conta no limite do mês.</mat-hint>
+    </mat-form-field>
+
+    <cf-channel-settings-form
+      [(requiresApproval)]="requiresApproval"
+      [(minViralityScore)]="minViralityScore"
+      [(framing)]="framing"
+      [disabled]="saving()"
+    />
+
+    @if (error(); as failure) {
+      <p class="error" role="alert">
+        {{ failure.message }}
+        @if (needsPlan) {
+          <a routerLink="/plans" mat-dialog-close>Ver planos</a>
+        }
+      </p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="saving() || !channel().trim()">Adicionar</button>
+  </mat-dialog-actions>
+</form>

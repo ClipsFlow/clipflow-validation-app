@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+mat-progress-bar {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+mat-form-field {
+  margin: 8px 0 20px;
+}
+
+.error {
+  margin-top: 24px;
+  color: var(--fail);
+
+  a {
+    margin-left: 8px;
+  }
+}

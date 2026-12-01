@@ -31,14 +31,6 @@ frontend/.npm/
 frontend/npm-debug.log*
 frontend/yarn-debug.log*
 frontend/yarn-error.log*
-frontend/package-lock.json
-
-# .NET backend
-
-backend/**/bin/
-backend/**/obj/
-backend/**/.vs/
-backend/**/appsettings.Development.json
 
 # Docker
 
@@ -58,3 +50,7 @@ publish/
 *.tmp
 *.temp
 *.bak
+
+# Sobras do backend antigo
+
+backend/

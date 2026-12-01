@@ -1,0 +1,20 @@
+<a class="skip" href="#content">Ir para o conteúdo</a>
+
+<header>
+  <a class="brand" routerLink="/">ClipFlow</a>
+
+  <nav class="main" aria-label="Principal">
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ link.label }}</a>
+    }
+  </nav>
+
+  <nav class="user" aria-label="Sua conta">
+    <a routerLink="/settings" routerLinkActive="active" ariaCurrentWhenActive="page">Ajustes</a>
+    <button type="button" (click)="logout()">Sair</button>
+  </nav>
+</header>
+
+<main id="content" tabindex="-1">
+  <router-outlet />
+</main>

@@ -1,0 +1,70 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Contas</h1>
+  </header>
+
+  @if (data.loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando contas" />
+  }
+
+  @if (notice(); as result) {
+    <p class="notice enter" [class.failed]="result.failed" role="status">{{ result.text }}</p>
+  }
+
+  @if (data.error(); as failure) {
+    <cf-failure [error]="failure" (retry)="data.reload()" />
+  }
+
+  @for (section of sections(); track section.platform.platform; let index = $index) {
+    <section class="enter" [style.animation-delay.ms]="index * 40">
+      <div class="about">
+        <h2>{{ section.platform.displayName }}</h2>
+        <ul>
+          @for (requirement of section.platform.requirements; track requirement) {
+            <li class="muted">{{ requirement }}</li>
+          }
+        </ul>
+      </div>
+
+      <div class="accounts">
+        @for (row of section.accounts; track row.account.id) {
+          <div class="account" [class.busy]="busy() === row.account.id">
+            <div class="identity">
+              <h3>{{ row.account.displayName }}</h3>
+              <cf-status [tone]="row.state.tone">{{ row.state.label }}</cf-status>
+              <p class="muted">
+                {{ row.state.detail || 'Desde ' + (row.account.connectedAt | date: 'd MMM y') }}
+              </p>
+            </div>
+
+            <mat-form-field>
+              <mat-label>Clipes por vídeo</mat-label>
+              <mat-select [value]="row.account.maxClipsPerVod" (valueChange)="setMaxClips(row.account, $event)">
+                @for (count of clipCounts; track count) {
+                  <mat-option [value]="count">até {{ count }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <div class="actions">
+              @if (row.account.status === 'NeedsReconnection') {
+                <button mat-flat-button type="button" (click)="connect(section.platform)" [disabled]="busy() !== null">
+                  Reconectar
+                </button>
+              }
+              <button mat-button type="button" (click)="disconnect(row.account)" [disabled]="busy() !== null">Desconectar</button>
+            </div>
+          </div>
+        }
+
+        @if (section.platform.available) {
+          <button mat-stroked-button type="button" (click)="connect(section.platform)" [disabled]="busy() !== null">
+            {{ section.accounts.length > 0 ? 'Conectar outra conta' : 'Conectar' }}
+          </button>
+        } @else {
+          <p class="muted">Conexão indisponível no momento.</p>
+        }
+      </div>
+    </section>
+  }
+</div>

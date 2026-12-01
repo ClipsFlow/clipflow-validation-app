@@ -1,0 +1,58 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Ajustes</h1>
+  </header>
+
+  @if (me(); as user) {
+    <section>
+      <h2>Conta</h2>
+      <div class="body">
+        <div class="row">
+          <div>
+            <p>{{ user.email }}</p>
+            @if (user.emailConfirmed) {
+              <cf-status tone="ok">Confirmado</cf-status>
+            } @else {
+              <cf-status tone="wait">Confirme o e-mail para assinar um plano</cf-status>
+            }
+          </div>
+          @if (!user.emailConfirmed) {
+            <button mat-stroked-button type="button" (click)="resendConfirmation()" [disabled]="sending()">Enviar link</button>
+          }
+        </div>
+        <div class="row">
+          <div>
+            <p>Senha</p>
+            <p class="muted">O link para trocar vai para o seu e-mail.</p>
+          </div>
+          <button mat-stroked-button type="button" (click)="changePassword()" [disabled]="sending()">Trocar senha</button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <section>
+    <h2>Avisos por e-mail</h2>
+    <div class="body">
+      @if (preferences.loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Carregando avisos" />
+      }
+      @if (preferences.error(); as failure) {
+        <cf-failure [error]="failure" (retry)="preferences.reload()" />
+      }
+      @for (preference of preferences.value() ?? []; track preference.type) {
+        <div class="row">
+          <div>
+            <p [id]="preference.type">{{ labels[preference.type].label }}</p>
+            <p class="muted">{{ labels[preference.type].detail }}</p>
+          </div>
+          <mat-slide-toggle
+            [checked]="preference.enabled"
+            (change)="toggle(preference, $event.checked)"
+            [aria-labelledby]="preference.type"
+          />
+        </div>
+      }
+    </div>
+  </section>
+</div>

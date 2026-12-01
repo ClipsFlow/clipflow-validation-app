@@ -5,6 +5,8 @@
 #   docker compose up -d --build
 #
 # O clipflow-main fica na pasta ao lado; em outro lugar, defina CLIPFLOW_MAIN.
+name: clipflow
+
 include:
   - path:
       - ${CLIPFLOW_MAIN:-../clipflow-main}/docker-compose.yml

@@ -1,0 +1,47 @@
+<fieldset>
+  <legend>Quanto confiar no automático</legend>
+
+  <div class="field">
+    <mat-slide-toggle [ngModel]="requiresApproval()" (ngModelChange)="requiresApproval.set($event)" [disabled]="disabled()">
+      Revisar cada clipe antes de publicar
+    </mat-slide-toggle>
+    <p class="muted">
+      @if (requiresApproval()) {
+        O clipe pronto espera por você na tela de clipes. Sem resposta em 5 dias, ele expira.
+      } @else {
+        O clipe pronto é publicado em seguida nas contas conectadas.
+      }
+    </p>
+  </div>
+
+  <div class="field">
+    <div class="score">
+      <span id="score-label">Nota mínima</span>
+      <output>{{ minViralityScore() }}</output>
+    </div>
+    <mat-slider min="0" max="100" step="5" [disabled]="disabled()">
+      <input
+        matSliderThumb
+        aria-labelledby="score-label"
+        [value]="minViralityScore()"
+        (valueChange)="minViralityScore.set($event)"
+      />
+    </mat-slider>
+    <p class="muted">{{ scoreEffect() }}</p>
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>Enquadramento</legend>
+  <mat-radio-group
+    aria-label="Enquadramento"
+    [ngModel]="framing()"
+    (ngModelChange)="framing.set($event)"
+    [disabled]="disabled()"
+  >
+    @for (option of framings; track option.value) {
+      <mat-radio-button [value]="option.value">{{ option.label }}</mat-radio-button>
+      <p class="muted option">{{ option.effect }}</p>
+    }
+  </mat-radio-group>
+</fieldset>

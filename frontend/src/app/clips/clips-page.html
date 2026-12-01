@@ -1,0 +1,146 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Clipes</h1>
+    <div class="filters" role="group" aria-label="Mostrar">
+      @for (option of filters; track option.value) {
+        <button type="button" [class.active]="filter() === option.value" [attr.aria-pressed]="filter() === option.value" (click)="filter.set(option.value)">
+          {{ option.label }}
+          @if (option.value === 'pending' && (pending.value()?.totalCount ?? 0) > 0) {
+            <strong>{{ pending.value()!.totalCount }}</strong>
+          }
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando clipes" />
+  }
+
+  @if (processing().length > 0 && filter() === 'all') {
+    <section aria-label="Vídeos em processamento">
+      <ul>
+        @for (item of processing(); track item.row.vod.id) {
+          <li class="vod enter">
+            <div class="source">
+              <h3>{{ item.row.vod.title }}</h3>
+              <p class="muted">{{ item.row.vod.channelHandle }}, {{ item.row.vod.durationSeconds | duration }}</p>
+            </div>
+            <div>
+              <cf-status [tone]="item.state.tone">{{ item.state.label }}</cf-status>
+              @if (item.state.detail) {
+                <p class="muted">{{ item.state.detail }}</p>
+              }
+              @if (!item.state.finished) {
+                <ol class="steps" [attr.aria-label]="'Etapa ' + (item.state.done + 1) + ' de ' + steps.length">
+                  @for (step of steps; track step; let index = $index) {
+                    <li [class.done]="index < item.state.done" [class.now]="index === item.state.done" [title]="step"></li>
+                  }
+                </ol>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (error(); as failure) {
+    <cf-failure [error]="failure" (retry)="reload()" />
+  }
+
+  @if (clips(); as list) {
+    @if (list.length === 0) {
+      @switch (filter()) {
+        @case ('pending') {
+          <cf-empty heading="Nada esperando por você">Clipes de canais com revisão aparecem aqui antes de publicar.</cf-empty>
+        }
+        @case ('failed') {
+          <cf-empty heading="Nenhuma falha">Clipes cujo corte falhou aparecem aqui.</cf-empty>
+        }
+        @default {
+          @if (processing().length === 0) {
+            <cf-empty heading="Nenhum clipe ainda">
+              Os clipes aparecem aqui quando um canal monitorado publica um vídeo.
+              <a action mat-flat-button routerLink="/channels">Ver canais</a>
+            </cf-empty>
+          }
+        }
+      }
+    }
+
+    <ul class="clips">
+      @for (row of rows(); track row.clip.id; let index = $index) {
+        <li class="clip enter" [style.animation-delay.ms]="(index % 20) * 25" [class.busy]="busy() === row.clip.id">
+          <button
+            class="thumb"
+            type="button"
+            (click)="preview(row.clip)"
+            [disabled]="!row.hasFile || busy() === row.clip.id"
+            [attr.aria-label]="'Assistir: ' + (row.clip.title ?? 'clipe')"
+          >
+            @if (row.thumbnail) {
+              <img [src]="row.thumbnail" alt="" loading="lazy" width="90" height="160" />
+            } @else {
+              <span class="muted">{{ row.expired ? 'Expirado' : 'Sem imagem' }}</span>
+            }
+            <span class="time">{{ row.clip.durationSeconds | duration }}</span>
+          </button>
+
+          <div class="text">
+            <h2>{{ row.clip.title ?? 'Sem título ainda' }}</h2>
+            <p class="muted">
+              @if (row.source) {
+                <a [href]="row.source.url" target="_blank" rel="noopener">{{ row.source.title }}</a>, em
+              } @else {
+                Trecho em
+              }
+              {{ row.clip.startSeconds | duration }}
+            </p>
+
+            <cf-status [tone]="row.state.tone">{{ row.state.label }}</cf-status>
+            @if (row.canDecide && row.clip.approvalDeadline) {
+              <p class="muted">Expira {{ row.clip.approvalDeadline | relativeTime }}.</p>
+            }
+
+            @if (row.clip.publications.length > 0) {
+              <ul class="publications">
+                @for (publication of row.clip.publications; track publication.platform) {
+                  <li>
+                    @if (publication.status === 'Published' && publication.postUrl) {
+                      <a [href]="publication.postUrl" target="_blank" rel="noopener">{{ networkName(publication.platform) }}</a>
+                    } @else {
+                      <span class="failed">{{ networkName(publication.platform) }}: falhou</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="actions">
+            @if (row.canDecide) {
+              <button mat-flat-button type="button" (click)="preview(row.clip)" [disabled]="busy() === row.clip.id">Assistir e decidir</button>
+              <button mat-button type="button" (click)="reject(row.clip)" [disabled]="busy() === row.clip.id">Reprovar</button>
+            }
+            @if (row.hasFile) {
+              <button mat-button type="button" (click)="download(row.clip)" [disabled]="busy() === row.clip.id">Baixar</button>
+            }
+            @if (row.targets.length > 0) {
+              <button mat-button type="button" [matMenuTriggerFor]="accounts" [disabled]="busy() === row.clip.id">Publicar em</button>
+              <mat-menu #accounts="matMenu">
+                @for (account of row.targets; track account.id) {
+                  <button mat-menu-item type="button" (click)="republish(row.clip, account)">{{ account.displayName }}, {{ networkName(account.platform) }}</button>
+                }
+              </mat-menu>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (hasMore()) {
+      <button class="more" mat-stroked-button type="button" (click)="more()" [disabled]="loading()">Mostrar mais</button>
+    }
+  }
+</div>
