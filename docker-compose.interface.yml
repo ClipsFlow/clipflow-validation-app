@@ -1,0 +1,7 @@
+# Troca a imagem do frontend do clipflow-main pela interface daqui. Os caminhos partem do
+# clipflow-main, que é o diretório do projeto.
+services:
+  frontend:
+    build:
+      context: ${INTERFACE:-../clipflow-validation-app}/frontend
+    image: clipflow/interface:local
