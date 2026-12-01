@@ -297,6 +297,21 @@ video {
   box-shadow: none;
 }
 
+// No celular a navegação fica na base: o aviso aparece acima dela.
+@media (max-width: 720px) {
+  .mat-mdc-snack-bar-container.mat-mdc-snack-bar-container {
+    margin-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+.mat-mdc-dialog-actions.mat-mdc-dialog-actions {
+  gap: 8px;
+
+  .mat-mdc-button-base + .mat-mdc-button-base {
+    margin-left: 0;
+  }
+}
+
 .mat-mdc-radio-button.mat-mdc-radio-button.mat-mdc-radio-button .mdc-radio__outer-circle,
 .mat-mdc-radio-button.mat-mdc-radio-button.mat-mdc-radio-button .mdc-radio__inner-circle {
   border-radius: 0;
